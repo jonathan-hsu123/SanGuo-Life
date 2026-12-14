@@ -1,5 +1,3 @@
-// 成年期事件・通用。格式見 index.js。
-// 通用事件：沒有限定，有專屬事件可選時只有 15% 機會抽到。
 import { close, knows, isRulerNow } from './cond.js';
 
 export const GENERIC = [
@@ -100,7 +98,6 @@ export const GENERIC = [
         ok: { text: '你一番考校，發現他是可造之材。', fx: { merit: 5, fame: 3 } },
         fail: { text: '你看不出他的資質，打發他走了。' } },
     ] },
-  // humble：老友若是一方之主（或你的主公），不會落難來投
   { id: 'luonan', title: '故人落難', w: 1, rep: 8, humble: true, when: S => S.friends.some(n => close(S, n) && !isRulerNow(S, n)),
     text: '老朋友{oldfriend}落難，狼狽地來投奔你。',
     choices: [

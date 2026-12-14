@@ -1,10 +1,4 @@
-// 君主期資料：勢力顏色、劇本、地圖、大城與連線、稱號。事件在 king_events.js。
-//
-// 劇本：自立那一年，天下是什麼樣子。
-// 以大城為單位（方案 A）：每州 2～4 座大城，一場戰役決定一城歸屬。
-// 兵力單位是「萬」。數字依史實估算後簡化，方便平衡。
 
-// 勢力的顏色（地圖用）。玩家固定用印章紅。
 export const KING_COLORS = {
   player: '#b8322a',
   han: '#8a8377',
@@ -14,7 +8,6 @@ export const KING_COLORS = {
   sunjian: '#2f7a55', liubiao: '#4f8a8b', liuyan: '#9c6b30', shixie: '#6b8e23', liubei: '#3f7d3a',
 };
 
-// 劇本：start 之後（含）自立就用這個劇本開局。owners：州 → 勢力；troops：勢力 → 兵力（萬）
 export const SCENARIOS = [
   {
     id: 's184', start: 0, name: '黃巾之亂', desc: '漢室雖衰，天下仍奉正朔。各州都由朝廷官吏守著。',
@@ -56,7 +49,6 @@ export const SCENARIOS = [
     troops: { caocao: 25, yuanshao: 40, mateng: 8, sunjian: 10, liubiao: 12, liuyan: 8, shixie: 3 },
   },
   {
-    // 207 年袁氏覆滅、曹操北征烏桓；劉表仍據荊州
     id: 's207', start: 207, name: '北定河北', desc: '袁氏覆滅，{caocao}北征烏桓，盡有河北之地；{liubiao}坐擁荊襄，{sunjian}經營江東。',
     owners: {
       司隸: 'caocao', 兗州: 'caocao', 豫州: 'caocao', 徐州: 'caocao', 冀州: 'caocao',
@@ -86,7 +78,6 @@ export const SCENARIOS = [
     cities: { 漢中: 'caocao', 宛: 'caocao', 襄陽: 'caocao' },
   },
   {
-    // 219 年劉備取漢中、孫權奪荊州；220 年曹操病逝，曹丕篡漢
     id: 's220', start: 220, name: '三帝並立', desc: '漢室已亡，魏、蜀、吳三國並立：{caocao}據中原，{liubei}守巴蜀，{sunjian}據江東與荊州。',
     owners: {
       司隸: 'caocao', 兗州: 'caocao', 豫州: 'caocao', 徐州: 'caocao', 冀州: 'caocao',
@@ -97,27 +88,22 @@ export const SCENARIOS = [
     cities: { 宛: 'caocao', 襄陽: 'caocao' },
   },
 ];
-// 劇本簡介可用 {勢力 id}，開局時換成那一年在位的君主（例如 220 年後的曹丕），見 king.js start()
 
 export function scenarioAt(year) {
   return [...SCENARIOS].reverse().find(s => year >= s.start);
 }
-// 劇本的城市歸屬：先照州，再套用 cities 裡個別城的例外
 export function scenarioCities(sc) {
   const out = {};
   for (const [st, cs] of Object.entries(CITIES)) for (const c of cs) out[c.name] = sc.owners[st];
   return { ...out, ...(sc.cities || {}) };
 }
 
-// 地圖排版（6 列 × 4 欄），大致照方位
 export const MAP_LAYOUT = {
   幽州: [1, 3], 并州: [2, 2], 冀州: [2, 3], 青州: [2, 4],
   涼州: [3, 1], 司隸: [3, 2], 兗州: [3, 3], 徐州: [3, 4],
   荊州: [4, 2], 豫州: [4, 3], 益州: [5, 1], 揚州: [5, 3], 交州: [6, 2],
 };
 
-// ── 大城（君主期的地圖單位）──────────────────────────
-// 每州 2～4 座大城；jun 是該城管轄的郡（決定自立時你佔的是哪一城）
 export const CITIES = {
   司隸: [{ name: '洛陽', jun: ['河南', '河內', '弘農'] }, { name: '長安', jun: ['京兆', '馮翊', '扶風', '河東'] }],
   豫州: [{ name: '許昌', jun: ['潁川', '陳國'] }, { name: '譙', jun: ['沛國', '梁國', '魯國'] }, { name: '汝南', jun: ['汝南'] }],
@@ -137,7 +123,6 @@ export const CITY_NAMES = Object.values(CITIES).flat().map(c => c.name);
 export const CITY_STATE = Object.fromEntries(Object.entries(CITIES).flatMap(([st, cs]) => cs.map(c => [c.name, st])));
 export const cityOfJun = (st, jun) => (CITIES[st].find(c => c.jun.includes(jun)) || CITIES[st][0]).name;
 
-// 跨州的城市連線（地形跟著兩州之間的路線）；同州的城彼此相連（平地）
 export const CITY_LINKS = [
   ['洛陽', '許昌'], ['洛陽', '陳留'], ['洛陽', '鄴'], ['洛陽', '上黨'],
   ['長安', '天水'], ['長安', '宛'], ['長安', '漢中'],
@@ -150,10 +135,8 @@ export const CITY_LINKS = [
   ['豫章', '番禺'], ['建寧', '交趾'],
 ];
 
-// 進攻難度：依兩州之間的路線
 export const TERRAIN_DC = { 平地: 0, 渡河: 2, 險要: 4 };
 
-// 稱號：依結局時擁有幾座城（全天下 37 城）
 export const KING_TITLES = [
   [37, '一統天下'],
   [18, '天下雄主'],

@@ -1,4 +1,3 @@
-// 平衡模擬：node tools/sim.js [局數] [random|best]
 import { createEngine } from '../web/src/engine.js';
 import { FAMILIES } from '../web/src/data/world.js';
 import { ROUTES } from '../web/src/data/adult.js';

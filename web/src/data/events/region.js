@@ -1,9 +1,6 @@
-// 成年期事件・地域。格式見 index.js。
-// 地域事件：states 限定所在的州。
 import { isServant } from './cond.js';
 
 export const REGION = [
-  // ── 司隸 ──
   { id: 'gongzheng', title: '宮廷政爭', w: 2, states: ['司隸'], y: [183, 189], routes: ['wujiang', 'wenguan'],
     text: '宦官與士人在朝中鬥得你死我活，雙方都在拉攏你。',
     choices: [
@@ -52,7 +49,6 @@ export const REGION = [
         fail: { text: '司馬家門第高，門房只收了你的名帖。' } },
       { t: '敬而遠之', out: { text: '你總覺得那雙眼睛看得太深了。' } },
     ] },
-  // ── 豫州 ──
   { id: 'r_yingchuan', title: '潁川書院', w: 1.5, rep: 8, states: ['豫州'],
     text: '潁川書院的名士們正在辯論「天下之亂，咎在何人」。',
     choices: [
@@ -71,7 +67,6 @@ export const REGION = [
       { t: '堅守塢堡', out: { text: '你守住了自家塢堡。', fx: { merit: 2 } } },
     ] },
 
-  // ── 兗州 ──
   { id: 'haoqiang', title: '豪強招攬', w: 2, states: ['兗州', '冀州'],
     text: '地方豪強擁兵自重，想拉你入夥。',
     choices: [
@@ -105,7 +100,6 @@ export const REGION = [
       { t: '屯糧自保', out: { text: '你囤積糧食熬過了災年。', fx: { fame: -2, merit: 2 } } },
     ] },
 
-  // ── 徐州 ──
   { id: 'futu', title: '浮屠祠', w: 1.5, states: ['徐州'],
     text: '笮融在徐州大起浮屠祠，浴佛之日，萬人空巷。',
     choices: [
@@ -140,7 +134,6 @@ export const REGION = [
       { t: '不碰鹽利', out: { text: '你覺得鹽利是禍根。', fx: { int: 1 } } },
     ] },
 
-  // ── 青州 ──
   { id: 'qing_huangjin', title: '青州黃巾', w: 2, rep: 5, states: ['青州', '兗州'], y: [186, 200],
     text: '青州黃巾餘黨死灰復燃，號稱百萬之眾。',
     choices: [
@@ -166,7 +159,6 @@ export const REGION = [
       { t: '不去湊熱鬧', out: { text: '你覺得孔融好名而無實。' } },
     ] },
 
-  // ── 冀州 ──
   { id: 'taiping_chuan', title: '太平道', w: 3, states: ['冀州', '青州', '兗州', '豫州', '荊州', '揚州', '徐州'], y: [183, 183],
     when: S => !S.flags.taiping,
     text: '太平道的弟子在鄉間施符水治病，信徒越來越多，人人都在悄悄說「甲子」。',
@@ -194,7 +186,6 @@ export const REGION = [
       { t: '修築塢堡', out: { text: '你帶著鄉人修起塢堡，從此高枕無憂。', fx: { merit: 3, int: 1 } } },
     ] },
 
-  // ── 幽州 ──
   { id: 'wuhuan', title: '烏桓入寇', w: 2, rep: 6, states: ['幽州', '并州'],
     text: '胡騎越過長城南下，邊郡烽火連天。',
     choices: [
@@ -230,7 +221,6 @@ export const REGION = [
         fail: { text: '你寫到一半就卡住了，只好藉酒遮掩。', fx: { fame: -1 } } },
       { t: '在一旁看熱鬧', out: { text: '你見識了什麼叫「天下才有一石，曹子建獨得八斗」。', fx: { int: 1 } } },
     ] },
-  // ── 并州 ──
   { id: 'xiongnu', title: '南匈奴', w: 1.5, rep: 8, states: ['并州'],
     text: '南匈奴單于於夫羅率部南下，在并州一帶遊蕩。',
     choices: [
@@ -256,7 +246,6 @@ export const REGION = [
       { t: '感嘆時局', out: { text: '中原大亂，邊塞卻無人看守。', fx: { int: 2 } } },
     ] },
 
-  // ── 涼州 ──
   { id: 'qiang', title: '羌人叛亂', w: 2, rep: 6, states: ['涼州'],
     text: '羌人部落又反了，燒殺擄掠，邊郡告急。',
     choices: [
@@ -302,7 +291,6 @@ export const REGION = [
         fail: { text: '他客氣地收了手，你卻知道自己輸了。', fx: { str: 1 } } },
       { t: '向他母親問安', out: { text: '老夫人很高興，說兒子很少帶朋友回家。', fx: { cha: 2 } } },
     ] },
-  // ── 揚州 ──
   { id: 'shanyue', title: '山越作亂', w: 2, rep: 6, states: ['揚州', '交州'],
     text: '山越宗帥聚眾出山，劫掠郡縣。',
     choices: [
@@ -349,7 +337,6 @@ export const REGION = [
         fail: { text: '他忙著族中事務，只匆匆見了一面。' } },
       { t: '送些糧食', out: { text: '陸家上下記住了你的好。', fx: { fame: 2, cha: 1 } } },
     ] },
-  // ── 荊州 ──
   { id: 'yaji', title: '名士雅集', w: 2, rep: 5, states: ['荊州', '豫州'],
     text: '名士們在{state}聚會，飲酒賦詩、清談天下。',
     choices: [
@@ -412,7 +399,6 @@ export const REGION = [
         fail: { text: '他結結巴巴說不清楚，你也沒放在心上。' } },
       { t: '笑他痴', out: { text: '你笑了笑就走了。' } },
     ] },
-  // ── 益州 ──
   { id: 'wudoumi', title: '五斗米道', w: 2, states: ['益州'],
     text: '五斗米道在巴蜀盛行，道民遍布鄉里。',
     choices: [
@@ -462,7 +448,6 @@ export const REGION = [
       { t: '買一匹送人', out: { text: '你買了一匹蜀錦，送給恩人。', fx: { cha: 1, fame: 1 } } },
     ] },
 
-  // ── 交州 ──
   { id: 'zhangqi', title: '瘴氣', w: 2, rep: 5, states: ['交州', '益州'],
     text: '南方的濕熱瘴氣讓許多人病倒了。',
     choices: [

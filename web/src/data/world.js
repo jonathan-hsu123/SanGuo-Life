@@ -1,10 +1,7 @@
-// 世界資料：數值名稱、家世、天賦、州、勢力、朝廷、姓名、郡。名人在 people.js。
-// 全部是資料，新增內容只需要加進陣列。
 
 export const STAT_NAMES = {
   str: '武力', int: '智力', cha: '魅力', fame: '名望', merit: '功業', trust: '信任',
 };
-// 可以加點、會顯示數字的三維；名望（fame）是隱藏數值，只顯示等級
 export const CORE_STATS = ['str', 'int', 'cha'];
 export function fameTier(v) {
   if (v < 0) return '聲名狼藉';
@@ -18,8 +15,6 @@ export function fameTier(v) {
 export const START_YEAR = 165;
 export const FREE_POINTS = 20;
 
-// ── 家世 ──────────────────────────────────────────────
-// w：抽中的權重；base：起始數值；exempt：成年禮免舉孝廉檢定
 export const FAMILIES = [
   { id: 'sanggong', name: '四世三公', w: 3, base: { str: 10, int: 20, cha: 15, fame: 30 }, exempt: true,
     desc: '累世公卿，門生故吏遍天下。' },
@@ -35,35 +30,24 @@ export const FAMILIES = [
     desc: '生於草莽，是官府眼中的禍根。' },
 ];
 
-// ── 天賦（三十種，開局隨機給三個選一）─────────────────
-// 效果欄位（可以組合）：
-//   stats：開局數值；checkBonus：某項檢定 +N；youthBonus：少年期該項成長 +N（只加在本來就有成長的項目）
-//   ageShift：衰老延後幾年；mortMul：死亡率倍數；rerollFumble：擲 1 重擲；critOn：擲出這個數字以上就是大成功
-//   woundYears：受傷虛弱幾年（預設 3）；lateBloom：少年期成長 −1、30 歲後成年歷練機會加倍
-//   gainMul：功業、名望的增加倍數；bondDecay：人脈疏遠速度倍數；friendBond：新結交的人親疏加成
-//   trustBonus：投靠時初始信任 +N；qiyuRate：奇遇出現機率；kindW：某類事件的抽中權重倍數
 export const TALENTS = [
-  // 武
   { id: 'shenli', name: '天生神力', desc: '武力檢定 +1', checkBonus: { str: 1 } },
   { id: 'jiangmen', name: '將門虎子', desc: '武力 +8', stats: { str: 8 } },
   { id: 'wenji', name: '聞雞起舞', desc: '少年期每次武力成長 +2', youthBonus: { str: 2 } },
   { id: 'tonggu', name: '銅皮鐵骨', desc: '受傷只虛弱一年', woundYears: 1 },
   { id: 'danda', name: '膽大包天', desc: '武力 +12，但名望 −6', stats: { str: 12, fame: -6 } },
-  // 智
   { id: 'guomu', name: '過目不忘', desc: '少年期每次智力成長 +2', youthBonus: { int: 2 } },
   { id: 'yunchou', name: '運籌帷幄', desc: '智力檢定 +1', checkBonus: { int: 1 } },
   { id: 'bowen', name: '博聞強記', desc: '智力 +6、名望 +4', stats: { int: 6, fame: 4 } },
   { id: 'kuangao', name: '狂傲不羈', desc: '智力 +15，但魅力 −8', stats: { int: 15, cha: -8 } },
   { id: 'tiruo', name: '體弱多病', desc: '智力 +15，但死亡率加倍', stats: { int: 15 }, mortMul: 2 },
   { id: 'zaohui', name: '早慧', desc: '少年期智力、名望成長各 +1', youthBonus: { int: 1, fame: 1 } },
-  // 魅
   { id: 'xiangmao', name: '相貌堂堂', desc: '魅力 +10', stats: { cha: 10 } },
   { id: 'shecan', name: '舌燦蓮花', desc: '魅力檢定 +1', checkBonus: { cha: 1 } },
   { id: 'linglong', name: '八面玲瓏', desc: '少年期每次魅力成長 +2', youthBonus: { cha: 2 } },
   { id: 'renyuan', name: '天生人緣', desc: '新結交的人格外親近（親疏 +15）', friendBond: 15 },
   { id: 'qingyi', name: '重情重義', desc: '人脈疏遠的速度減半', bondDecay: 0.5 },
   { id: 'zhonggan', name: '忠肝義膽', desc: '投靠主公時初始信任 +12', trustBonus: 12 },
-  // 名與運
   { id: 'laocheng', name: '少年老成', desc: '名望 +8', stats: { fame: 8 } },
   { id: 'mingshi', name: '名士風流', desc: '名望增加的幅度 ×1.25', gainMul: { fame: 1.25 } },
   { id: 'gongming', name: '功名心切', desc: '功業增加的幅度 ×1.15', gainMul: { merit: 1.15 } },
@@ -72,7 +56,6 @@ export const TALENTS = [
   { id: 'jiyuan', name: '機緣深厚', desc: '少年期奇遇更常出現', qiyuRate: 0.75 },
   { id: 'huiyan', name: '慧眼識人', desc: '人物事件更常出現', kindW: { person: 1.6 } },
   { id: 'xiangtu', name: '鄉土情深', desc: '地域事件更常出現、魅力 +3', kindW: { region: 1.6 }, stats: { cha: 3 } },
-  // 全才與體質
   { id: 'wenwu', name: '文武雙全', desc: '武力 +5、智力 +5', stats: { str: 5, int: 5 } },
   { id: 'qinneng', name: '勤能補拙', desc: '少年期武力、智力、魅力成長各 +1', youthBonus: { str: 1, int: 1, cha: 1 } },
   { id: 'dagi', name: '大器晚成', desc: '少年期成長 −1，但 30 歲後歷練的機會加倍', lateBloom: true },
@@ -80,8 +63,6 @@ export const TALENTS = [
   { id: 'qiangjian', name: '身強體健', desc: '死亡率 ×0.75', mortMul: 0.75 },
 ];
 
-// ── 出生年 ──────────────────────────────────────────
-// 不同年份出生，少年期遇到的時代不同（少年期的「時代」卡），成年時天下的局勢也不同。
 export const BIRTH_YEARS = [
   { year: 155, name: '永壽元年', desc: '黨錮之禍中長大，黃巾起事時已近而立' },
   { year: 160, name: '延熹三年', desc: '宦官專權的年代，黃巾起事時二十四歲' },
@@ -92,7 +73,6 @@ export const BIRTH_YEARS = [
   { year: 185, name: '中平二年', desc: '與諸葛亮同代，成年時北方即將一統' },
 ];
 
-// ── 州與相鄰 ──────────────────────────────────────────
 export const STATE_DESC = {
   司隸: '京畿重地，宦官與外戚爭權。',
   豫州: '名士雲集，潁川學風鼎盛。',
@@ -110,7 +90,6 @@ export const STATE_DESC = {
 };
 export const STATES = Object.keys(STATE_DESC);
 
-// [甲, 乙, 類型]：平地 / 渡河 / 險要
 export const EDGES = [
   ['司隸', '豫州', '平地'], ['司隸', '兗州', '平地'], ['司隸', '冀州', '平地'],
   ['司隸', '并州', '險要'], ['司隸', '涼州', '險要'], ['司隸', '荊州', '險要'], ['司隸', '益州', '險要'],
@@ -126,19 +105,14 @@ export function neighbors(st) {
   return EDGES.filter(e => e[0] === st || e[1] === st).map(e => (e[0] === st ? e[1] : e[0]));
 }
 
-// 兩州之間要經過幾條邊（同州為 0）
-// 朝廷大位（大將軍、三公）只有掌握天子、或自己稱帝的勢力才能授予
-// 漢室；董卓、李傕挾天子（到 195 年天子東歸）；曹操 196 年迎天子、曹丕 220 年篡漢；
-// 袁術 197 年僭號；劉備 221 年、孫權 229 年稱帝
 const COURT = { dongzhuo: [0, 196], caocao: [196, 999], yuanshu: [197, 999], liubei: [221, 999], sunjian: [229, 999] };
 export function holdsCourt(lord, year) {
   if (lord === 'han') return true;
   const c = COURT[lord];
   return !!c && year >= c[0] && year < c[1];
 }
-export const COURT_RANK = 4; // 第 5 級官階（大將軍、三公）
+export const COURT_RANK = 4;
 
-// 這個人現在是不是一方之主（或你的主公）：不會落難、也不會無故病逝
 export function isRulerNow(S, n) {
   if (S.lordName === n) return true;
   return FACTIONS.some(f => S.year >= f.from && f.rulers.find(r => S.year < r.to)?.name === n);
@@ -159,8 +133,6 @@ export function distance(a, b) {
   return 99;
 }
 
-// ── 勢力（190 年群雄並起後）──────────────────────────
-// rulers：依序繼承，to 為該人去世或失勢的年份
 export const FACTIONS = [
   { id: 'dongzhuo', power: 5, likes: ['str'], join: { fame: -8 }, trait: '殘暴專權：重用武人，但投靠者為士林所不齒', state: '司隸', from: 190, rulers: [{ name: '董卓', to: 192 }, { name: '李傕', to: 198 }] },
   { id: 'caocao', power: 4, likes: ['str', 'int'], trait: '唯才是舉：不問出身，只看本事', state: '豫州', from: 190, rulers: [{ name: '曹操', to: 220 }, { name: '曹丕', to: 226 }, { name: '曹叡', to: 239 }, { name: '曹芳', to: 254 }, { name: '曹髦', to: 260 }, { name: '曹奐', to: 266 }] },
@@ -181,11 +153,9 @@ export const FACTIONS = [
   { id: 'shixie', power: 1, likes: ['int'], trait: '偏安嶺南：安穩，但難建大功', state: '交州', from: 190, rulers: [{ name: '士燮', to: 226 }] },
 ];
 
-// ── 姓名 ──────────────────────────────────────────────
 export const SURNAMES = ['王', '李', '張', '劉', '陳', '楊', '趙', '黃', '周', '吳', '徐', '孫', '胡', '朱', '高', '林', '何', '郭', '馬', '羅', '梁', '宋', '鄭', '謝', '韓', '唐', '馮', '于', '董', '蕭', '程', '曹', '袁', '鄧', '許', '傅', '沈', '曾', '彭', '呂', '蘇', '盧', '蔣', '蔡', '賈', '丁', '魏', '薛', '葉', '閻', '杜', '鍾', '汪', '田', '姜', '范', '方', '石', '姚', '譚', '廖', '鄒', '熊', '陸', '郝', '孔', '白', '崔', '康', '毛', '邱', '秦', '江', '史', '顧', '侯', '邵', '孟', '龍', '萬', '段', '雷', '錢', '湯', '尹', '黎', '易', '常', '武', '喬', '賀', '賴', '龔', '文'];
 export const GIVEN = ['雲', '翼', '遠', '德', '謙', '彥', '昭', '瑾', '允', '達', '方', '毅', '翔', '烈', '玄', '韜', '略', '紹', '恭', '朗', '儀', '泰', '康', '肅', '覽', '統', '承', '宣', '弘', '奉', '義', '忠', '信', '平', '安', '業', '興', '武', '威', '猛', '霸', '超', '雄', '傑', '英', '豪', '殊', '節', '靖', '徽', '叡', '良', '淵', '恆', '寧', '伯', '仲', '叔', '季', '子'];
 
-// ── 郡（官銜地名前綴用）──────────────────────────────
 export const COMMANDERIES = {
   司隸: ['河南', '河內', '河東', '弘農', '京兆', '馮翊', '扶風'],
   豫州: ['潁川', '汝南', '沛國', '梁國', '陳國', '魯國'],

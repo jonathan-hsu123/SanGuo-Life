@@ -45,7 +45,6 @@ test('存檔後讀檔，接下來的發展完全相同', () => {
     const snap = a.snapshot();
     const b = createEngine();
     b.load(snap);
-    // 兩邊用相同的選擇往下玩
     let n = 0;
     while (a.S.phase !== 'end' && n++ < 2000) {
       const p = a.S.pending;
@@ -83,8 +82,8 @@ test("d20 成功率：數值 70 接近必成", () => {
   assert.equal(successChance(bonusOf(70), 14), 0.95);
   assert.equal(successChance(bonusOf(50), 14), 0.85);
   assert.equal(successChance(bonusOf(30), 14), 0.65);
-  assert.equal(successChance(30, 5), 0.95); // 擲 1 仍然失敗
-  assert.equal(successChance(0, 40), 0.05); // 擲 20 仍然成功
+  assert.equal(successChance(30, 5), 0.95);
+  assert.equal(successChance(0, 40), 0.05);
 });
 
 test("成年期沒有定期行動、也沒有自動成長：只有事件才停，每年留一筆年份刻度", () => {
@@ -113,7 +112,6 @@ test("人脈親疏：不聯絡會疏遠，疏遠的人不算知交", () => {
     }
   }
   assert.ok(estranged > 0, "從來沒有人疏遠");
-  // 疏遠的人不會觸發需要認識他的事件
   const p = EVENTS.filter(x => x.id.startsWith("p_") && x.person && !x.pickFriend && x.when);
   assert.ok(p.length >= 10);
   for (const x of p) {
@@ -176,7 +174,7 @@ test('一方之主（或主公）不會落難、也不會以恩師身分病逝',
   const ev = id => EVENTS.find(x => x.id === id);
   assert.equal(ev('p_teacher_die').when(S), false);
   assert.equal(ev('luonan').when(S), false);
-  S.year = 209; // 劉表已死，不再是一方之主
+  S.year = 209;
   assert.equal(ev('luonan').when(S), true);
   S.rel = { 劉表: '恩師' };
   S.lordName = '劉表'; S.year = 195;
@@ -227,7 +225,6 @@ test('勢力繼承：孫堅死後孫策繼位', () => {
   assert.ok(Object.keys(ROUTES).length === 4);
 });
 
-// ── 君主期 ──
 import { SCENARIOS, MAP_LAYOUT, KING_COLORS, CITIES, CITY_NAMES, CITY_LINKS, scenarioCities, scenarioAt } from '../web/src/data/king.js';
 import { LIFE } from '../web/src/data/people.js';
 import { cityNeighbors } from '../web/src/king.js';
@@ -242,7 +239,6 @@ test('君主期劇本：每個劇本都涵蓋全部州，兵力表涵蓋所有�
     }
   }
   assert.deepEqual(Object.keys(MAP_LAYOUT).sort(), [...STATES].sort());
-  // 城：每州都有城、城名不重複、劇本的例外城都有兵力、連線都指向存在的城，而且全圖連通
   assert.deepEqual(Object.keys(CITIES).sort(), [...STATES].sort());
   assert.equal(new Set(CITY_NAMES).size, CITY_NAMES.length);
   for (const sc of SCENARIOS) {
@@ -255,7 +251,6 @@ test('君主期劇本：每個劇本都涵蓋全部州，兵力表涵蓋所有�
   const stack = [CITY_NAMES[0]];
   while (stack.length) for (const n of cityNeighbors(stack.pop())) if (!seen.has(n)) { seen.add(n); stack.push(n); }
   assert.equal(seen.size, CITY_NAMES.length, '有城市連不到');
-  // 每一條州與州的相鄰，都至少有一條城市連線
   for (const [a, b] of EDGES) {
     assert.ok(CITY_LINKS.some(([x, y]) => { const sx = CITIES[a].some(c => c.name === x), sy = CITIES[b].some(c => c.name === y); const tx = CITIES[b].some(c => c.name === x), ty = CITIES[a].some(c => c.name === y); return (sx && sy) || (tx && ty); }), `${a}-${b} 沒有城市連線`);
   }
@@ -322,7 +317,6 @@ test('君主期：屯田可選時一定會增加兵力；達上限時不能選',
           const before = e.S.king.troops.player;
           tried++;
           e.choose('tuntian');
-          // 同一年之後可能被攻打而損兵；只檢查屯田當下的紀錄
           const line = e.S.log.filter(l => l.text.includes('屯田練兵')).pop();
           assert.match(line.text, /兵力 \+\d+ 萬/, `seed ${s}：${line.text}（原本 ${before}）`);
           break;
@@ -336,10 +330,8 @@ test('君主期：屯田可選時一定會增加兵力；達上限時不能選',
 
 test('名人生死追蹤：到了卒年會從人脈移除，之後不會再出現', async () => {
   const { LIFE, alive } = await import('../web/src/data/people.js');
-  // 可結交的名人都要在生卒表上
   for (const list of Object.values(PEOPLE)) for (const n of list) assert.ok(LIFE[n], `${n} 沒有生卒`);
   for (const f of FACTIONS) for (const r of f.rulers) if (LIFE[r.name]) assert.ok(LIFE[r.name][1] >= r.to - 1, `${r.name} 卒年早於失勢`);
-  // 整局玩下來：任何時候人脈與部將裡都沒有已過世的人，死人也不會再結交
   for (let s = 1; s <= 120; s++) {
     let bad = null;
     const e = createEngine({ log: l => { if (bad || !e.S) return; for (const n of [...e.S.friends, ...(e.S.king?.gens || [])]) if (!alive(e.S, n) && l.cls !== 'friend') bad = `${e.S.year} ${n}`; } });
@@ -366,7 +358,6 @@ test('成年期偶爾有隨機成長；君主期部將提高武力智力魅力',
   const g = genStats(['關羽', '張飛', '趙雲', '郭嘉']);
   assert.ok(g.str > g.int && g.int > 0 && g.cha === 0);
   assert.ok(genStats(['關羽', '張飛', '趙雲', '呂布', '典韋', '許褚', '馬超']).str <= GEN_CAP);
-  // 有部將時，同一個檢定的成功率更高
   for (let s = 1; s <= 200; s++) {
     const e = createEngine();
     e.newGame(s);
@@ -390,7 +381,6 @@ test('君主期劇本簡介：任何一年自立，提到的君主都還在位',
       const f = FACTIONS.find(x => x.id === id);
       assert.ok(f && factionRuler(f, y), `${y} 年 ${scen.id} 的 ${id} 已經沒有君主`);
     }
-    // 簡介裡直接寫出的名字，也不能是已經死去的人
     for (const [n, [, died]] of Object.entries(LIFE)) if (scen.desc.includes(n) && !scen.desc.includes(`${n}已死`)) assert.ok(y < died, `${y} 年 ${scen.id} 提到已死的${n}`);
   }
   assert.equal(scenarioAt(225).id, 's220');
@@ -423,8 +413,6 @@ test('大將軍、三公只有掌握天子（或稱帝）的勢力能授予', as
   assert.ok(!holdsCourt('liubei', 215) && holdsCourt('liubei', 222));
   for (const id of ['gongsundu', 'shixie', 'liuyan', 'mateng', 'kongrong', 'yuanshao']) assert.ok(!holdsCourt(id, 200), id);
   assert.ok(!holdsCourt(null, 200));
-  // 整局玩下來：年終結算後，武將、文官只有在主公掌握天子時才會是最高官階
-  // （主公敗亡、成了無主之人時，頭銜還在，投靠新主公時才重新評定）
   for (let s = 1; s <= 200; s++) {
     const e = createEngine();
     e.newGame(s);
@@ -447,10 +435,8 @@ test('君主期事件：條件都能正常判斷，新事件在模擬中都會�
     assert.ok(e.choices.length >= 1);
     for (const c of e.choices) assert.ok(c.out || (c.check && c.ok && c.fail), `${e.id} 選項缺結果`);
   }
-  // 每個事件的條件都能在各種局面下判斷，不會出錯
   const K = { owners: Object.fromEntries(CITY_NAMES.map((c, i) => [c, i % 3 ? 'player' : 'caocao'])), troops: { player: 20, caocao: 60 }, gens: ['關羽', '郭嘉'] };
   for (const e of KING_EVENTS) if (e.when) e.when({ year: 200, age: 50, flags: { tianzi: 1, emperor: 1 } }, K);
-  // 模擬裡出現過的事件
   const seen = new Set();
   for (let s = 1; s <= 1500; s++) {
     const e = createEngine();
@@ -475,7 +461,6 @@ test('自訂姓名：同一種子除了名字之外都一樣；名人的名字�
   for (const [s, g] of [['曹', '操'], ['諸葛', '亮'], ['', '雲'], ['A', '雲'], ['王', '一二三'], ['歐陽司', '雲']]) assert.ok(nameError(s, g), `${s}${g}`);
   assert.equal(nameError('司馬', '長風'), null);
   for (let i = 0; i < 200; i++) assert.equal(nameError(...randomName()), null);
-  // 隨機產生的名字也不會撞到名人
   for (let s = 1; s <= 500; s++) { const e = createEngine(); e.newGame(s); assert.equal(nameError(e.S.name.slice(0, 1), e.S.name.slice(1)), null, e.S.name); }
 });
 
@@ -493,7 +478,6 @@ test('事件資料：各時期數量加倍、文字佔位符都拼對、奇遇�
     if (k === 'gen') assert.ok(e.pickGen, `${e.id} 用了 {gen} 卻沒有 pickGen`);
     if (k === 'person') assert.ok(e.pickPerson, `${e.id} 用了 {person} 卻沒有 pickPerson`);
   }
-  // 奇遇裡結交的名人：在最晚那個節點時要活著、至少 8 歲
   for (const q of QIYU) for (const n of Object.keys(q.friends || {})) {
     assert.ok(LIFE[n], `${q.id} 的 ${n} 沒有生卒`);
     const year = 165 + YOUTH_NODES[Math.max(...q.nodes)].age;
@@ -511,10 +495,8 @@ test('天賦：三十種，效果欄位都認得、數值合理', async () => {
     for (const k in t) assert.ok(KNOWN.includes(k), `${t.id}：不認得 ${k}`);
     assert.ok(t.name && t.desc, t.id);
   }
-  // 天命所歸：擲 19 也算大成功，成功率比較高
   assert.ok(successChance(0, 30, false, 19) > successChance(0, 30));
   assert.equal(successChance(0, 30, false, 19), 0.1);
-  // 每種天賦都能玩完一局
   for (const t of TALENTS) {
     const e = createEngine();
     e.newGame(7);
@@ -560,7 +542,6 @@ test('出生年：每個年份都能玩到結局；時代卡只在那幾年、�
     }
     assert.ok(eras > 0, `${b.year} 年生從沒遇到時代卡`);
   }
-  // 沒選就是 165 年；亂給的年份也當 165
   const e = createEngine(); e.newGame(1, { born: 999 });
   assert.equal(e.S.year, 165);
 });

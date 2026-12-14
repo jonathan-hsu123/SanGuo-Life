@@ -1,4 +1,3 @@
-// 可存檔的種子隨機數（mulberry32）。遊戲邏輯裡禁止使用 Math.random()。
 export function mulberry32(seed) {
   let a = seed | 0;
   const next = () => {

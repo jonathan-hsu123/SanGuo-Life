@@ -1,8 +1,4 @@
-// 成年期事件・路線。格式見 index.js。
-// 路線事件：routes 限定路線（wujiang 武將、wenguan 文官、zeikou 賊寇、yinshi 隱士）。
-
 export const ROUTE = [
-  // ── 武將 ──
   { id: 'bingbai', title: '兵敗', w: 1, rep: 8, routes: ['wujiang'], when: S => S.rank >= 1,
     text: '你奉命出擊，卻中了敵軍的埋伏，全軍潰散。',
     choices: [
@@ -97,7 +93,6 @@ export const ROUTE = [
       { t: '收兵整頓', out: { text: '你見好就收，穩穩拿下戰果。', fx: { merit: 4, int: 1 } } },
     ] },
 
-  // ── 文官 ──
   { id: 'baguan', title: '罷官危機', w: 2, routes: ['wenguan'], when: S => !!S.lord && S.st.trust < 35,
     text: '有人彈劾你，{lord}打算免了你的官。',
     choices: [
@@ -204,7 +199,6 @@ export const ROUTE = [
       { t: '開倉放糧', out: { text: '你開倉放糧，百姓熬過了災年。', fx: { fame: 4, merit: -2 } } },
     ] },
 
-  // ── 賊寇 ──
   { id: 'zhaoan', title: '朝廷招安', w: 2, routes: ['zeikou'], when: S => S.rank >= 1,
     text: '官府派人上山，許你一官半職，只要你肯歸順。',
     choices: [
@@ -298,7 +292,6 @@ export const ROUTE = [
       { t: '趁火打劫', out: { text: '你趁機壓低糧價收了村民的田。', fx: { merit: 6, fame: -5 } } },
     ] },
 
-  // ── 隱士 ──
   { id: 'chushan', title: '請你出山', w: 2, routes: ['yinshi'], when: S => S.rank >= 2,
     text: '有人三番兩次登門，請你出山輔佐。',
     choices: [
@@ -380,7 +373,6 @@ export const ROUTE = [
       { t: '故弄玄虛', out: { text: '你只寫了八個字，讓使者回去自己參悟。', fx: { fame: 2 } } },
     ] },
 
-  // ── 多條路線 ──
   { id: 'bandits', title: '路遇盜匪', w: 1, rep: 8, routes: ['wujiang', 'wenguan', 'yinshi'],
     text: '你在路上遇到一夥攔路搶劫的盜匪。',
     choices: [

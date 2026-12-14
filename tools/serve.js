@@ -1,4 +1,3 @@
-// 本機靜態伺服器：node tools/serve.js（預設 http://localhost:8080）
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, normalize, extname } from 'node:path';

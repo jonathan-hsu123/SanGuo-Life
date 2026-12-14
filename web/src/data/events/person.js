@@ -1,6 +1,3 @@
-// 成年期事件・人物。格式見 index.js。
-// 人物事件：person 是標籤上的人名；通常要認識而且常聯絡（knows）才會出現。
-// 點名的人要活著、會結交的人要活著而且成年（engine 會依 people.js 的生卒自動檢查）。
 import { close, knows, fading, mortalTeacher } from './cond.js';
 
 export const PERSON = [
@@ -404,7 +401,6 @@ export const PERSON = [
       { t: '婉拒', out: { text: '馬超也不勉強，送了你一匹好馬。', fx: { str: 1 } } },
     ] },
 
-  // ── 後期人物（176 年以後出生，長大了才會遇到）──
   { id: 'p_zhuge_yin', title: '梁父吟', person: '諸葛亮', y: [197, 207], when: S => knows(S, '諸葛亮'),
     text: '隆中草廬裡，諸葛亮抱膝長吟〈梁父吟〉，自比管仲、樂毅。鄉里都笑他狂妄。',
     choices: [
@@ -496,7 +492,6 @@ export const PERSON = [
         fail: { text: '你插不上話，只能乾瞪眼。' } },
     ] },
 
-  // ── 人脈維繫：久不聯絡就會疏遠 ──
   { id: 'p_jiushu', title: '久疏問候', person: '故人', w: 1.2, rep: 3,
     when: S => !!fading(S, 30, 45), pickFriend: S => fading(S, 30, 45),
     text: '你忽然想起，已經好幾年沒有{person}的消息了。再不聯絡，這份交情怕是要淡了。',

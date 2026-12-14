@@ -1,9 +1,6 @@
-// 成年期事件・家世與人生。格式見 index.js。
-// 家世事件（family：限定家世）與人生大事（life：娶親、生子，權重同家世事件）。
 import { isServant } from './cond.js';
 
 export const FAMILY = [
-  // ── 四世三公 ──
   { id: 'sg_mensheng', title: '門生故吏', family: ['sanggong'], w: 2, rep: 8,
     text: '你家累世公卿，門生故吏遍布天下。一位世交之子帶著家書上門，求你提攜。',
     choices: [
@@ -49,7 +46,6 @@ export const FAMILY = [
       { t: '秘而不宣', out: { text: '你潛心研讀，學問大進。', fx: { int: 4 } } },
     ] },
 
-  // ── 世家豪族 ──
   { id: 'hz_xiedou', title: '宗族械鬥', family: ['haozu'], w: 2, rep: 8,
     text: '鄰縣大族為了爭奪水源，帶著家兵堵在你家田頭。',
     choices: [
@@ -95,7 +91,6 @@ export const FAMILY = [
       { t: '我要自己選', out: { text: '你拒絕了婚事，族長氣得拍桌子。', fx: { cha: 1, merit: -2 } } },
     ] },
 
-  // ── 寒門士族 ──
   { id: 'hm_dingti', title: '名額被頂', family: ['hanmen', 'pingmin'], routes: ['wenguan'], when: S => S.rank <= 1,
     text: '本該屬於你的升遷名額，被一個世家子弟頂替了。',
     choices: [
@@ -142,7 +137,6 @@ export const FAMILY = [
         fail: { text: '書生做生意，賠了個精光。', fx: { merit: -2 } } },
     ] },
 
-  // ── 平民 ──
   { id: 'pm_yaoyi', title: '徭役', family: ['pingmin'], age: [18, 26],
     text: '官府徵發民夫修築城牆，你的名字在名單上。',
     choices: [
@@ -188,7 +182,6 @@ export const FAMILY = [
       { t: '給點盤纏', out: { text: '你給了錢，讓他們另謀出路。', fx: { merit: -1 } } },
     ] },
 
-  // ── 商賈之家 ──
   { id: 'sh_shangdui', title: '商隊遇劫', family: ['shanggu'], w: 2, rep: 8,
     text: '家裡的商隊在半路被劫，貨物全沒了。',
     choices: [
@@ -235,7 +228,6 @@ export const FAMILY = [
       { t: '用功績說話', out: { text: '你加倍努力做事，讓他們閉嘴。', fx: { merit: 4 } } },
     ] },
 
-  // ── 流寇之子 ──
   { id: 'lk_jiubu', title: '父親舊部', family: ['liukou'], w: 2,
     text: '幾個滿臉刀疤的漢子找上門，說是你父親當年的舊部，願意跟你幹。',
     choices: [
@@ -285,7 +277,6 @@ export const FAMILY = [
       { t: '再幹幾年', out: { text: '你說等攢夠了錢就收手。', fx: { merit: 3 } } },
     ] },
 
-  // ── 人生大事（娶親、生子等，不限家世） ──
   { id: 'marriage', title: '有人說媒', w: 1.5, life: true, age: [18, 30],
     text: '媒人上門，說有幾戶人家看上了你。',
     choices: [

@@ -1,4 +1,3 @@
-# 每次推上 main：先跑單元測試，通過了才把 web/ 發佈到 GitHub Pages。
 name: 發佈到 GitHub Pages
 
 on:

@@ -1,12 +1,3 @@
-// 君主期：自立之後，一年一回合，以大城為單位攻伐天下（全天下 37 城）。
-// 不碰 DOM；由 engine.js 提供隨機、檢定、紀錄等工具（api）。
-//
-// 每年的流程：
-//   news   天下大事（新劇本的群雄登場、君主更替、勢力滅亡）
-//   act    你的決策：征伐鄰城、屯田練兵、招賢、結盟、勸降
-//   ai     其他勢力互相攻伐；有人打你，就停下來讓你應戰
-//   event  君主期事件
-//   income 各勢力依城數補充兵力；檢查勝敗；過一年
 import { EDGES, FACTIONS } from './data/world.js';
 import { PEOPLE, canMeet, alive } from './data/people.js';
 import {
@@ -18,16 +9,12 @@ import { KING_EVENTS } from './data/king_events.js';
 const EVENT_RATE = 0.35;
 const AI_AGGRESSION = 0.4;
 const GRACE = 3;
-// 兵力上限：基本 20 萬，每多一城再多養 5 萬；屯田每年 +3＋每城 1 萬
 const troopCap = n => 20 + 5 * n;
 const tuntianGain = n => 3 + n;
-// 每年每城補兵（萬）
 const INCOME = { player: 0.7, ai: 0.6, passive: 0.15 };
-// 君主期的檢定難度：此時數值普遍很高，難度要跟著拉高
 const DC = { attack: 24, fight: 17, hold: 17, peace: 15, recruit: 18, ally: 18, quan: 22, event: 6 };
 
 const stateEdge = (a, b) => (EDGES.find(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a)) || [])[2];
-// 城與城之間的路線：同州是平地，跨州照兩州之間的路線
 const edgeType = (a, b) => (CITY_STATE[a] === CITY_STATE[b] ? '平地' : stateEdge(CITY_STATE[a], CITY_STATE[b]) || '平地');
 const NEIGHBORS = Object.fromEntries(CITY_NAMES.map(c => [c, new Set()]));
 for (const cs of Object.values(CITIES)) for (const a of cs) for (const b of cs) if (a !== b) NEIGHBORS[a.name].add(b.name);
@@ -41,12 +28,10 @@ export function kingTitle(n) {
 }
 
 export function createKing(api) {
-  // api：S（getter）、chance、pick、ri、roll、checkPct、add、log、setPending、yearPass、die、win、factionRuler、mixLabel
   const S = () => api.S;
   const K = () => api.S.king;
 
-  // ── 查詢 ──
-  const statesOf = fid => CITY_NAMES.filter(c => K().owners[c] === fid); // 其實是「城」
+  const statesOf = fid => CITY_NAMES.filter(c => K().owners[c] === fid);
   const nStates = fid => statesOf(fid).length;
   const factionName = fid => {
     if (fid === 'player') return S().name;
@@ -55,14 +40,12 @@ export function createKing(api) {
     const f = FACTIONS.find(x => x.id === fid);
     return (f && api.factionRuler(f, S().year)?.name) || '殘部';
   };
-  // 某城的守軍：本城駐軍，加上從其他城調來的援軍（城越多，能調的越多）
   const garrison = fid => {
     const n = Math.max(1, nStates(fid));
     return Math.max(1, Math.round((K().troops[fid] || 0) * (passive(fid) ? 1 / n : 0.25 + 0.75 / n)));
   };
   const allied = fid => (K().ally[fid] || 0) > S().year;
   const passive = fid => fid === 'han' || fid === 'local';
-  // 從我方某城出發，進攻 target 最容易的路線
   function bestTerrain(from, target) {
     let best = null;
     for (const s of from) {
@@ -74,14 +57,12 @@ export function createKing(api) {
   }
   const ratioBonus = (mine, theirs) => clamp(Math.round(4 * Math.log2(Math.max(0.1, mine) / Math.max(0.5, theirs))), -6, 6);
 
-  // 根據地：一座城。S.state 是它所在的州、S.county 是城名
   function setSeat(c, quiet) {
     S().state = CITY_STATE[c];
     S().county = c;
     if (!quiet) api.log(`你把根據地遷到${S().state}${c}。`, 'ev');
   }
 
-  // ── 開局 ──
   function start(kind) {
     const s = S();
     const scen = scenarioAt(s.year);
@@ -91,7 +72,6 @@ export function createKing(api) {
     };
     s.king = k;
     s.phase = 'king';
-    // 已經滅亡（劇本開局時君主已死）的勢力，地盤歸地方豪強
     for (const st of CITY_NAMES) {
       const o = k.owners[st];
       if (!passive(o)) {
@@ -99,7 +79,6 @@ export function createKing(api) {
         if (!f || !api.factionRuler(f, s.year)) k.owners[st] = 'local';
       }
     }
-    // 奪下你所在的城（依你待的郡決定是哪一城）
     const city = cityOfJun(s.state, s.county);
     setSeat(city, true);
     const prev = k.owners[city];
@@ -109,9 +88,7 @@ export function createKing(api) {
     }
     k.owners[city] = 'player';
     k.troops.local = Math.max(k.troops.local || 0, nStates('local'));
-    // 起始兵力：看你的功業和名氣能號召多少人
     k.troops.player = 5 + Math.floor(s.st.merit / 25) + Math.floor(Math.max(0, s.st.fame) / 10) + (s.route === 'zeikou' ? 3 : 0);
-    // 還常聯絡的人脈，成為你的第一批部下
     const rulers = new Set(FACTIONS.map(f => api.factionRuler(f, s.year)?.name).filter(Boolean));
     k.gens = s.friends.filter(n => (s.bond[n] ?? 60) >= 30 && !rulers.has(n)).slice(0, 6);
     const desc = scen.desc.replace(/\{(\w+)\}/g, (m, id) => factionName(id));
@@ -122,7 +99,6 @@ export function createKing(api) {
     k.step = 'news';
   }
 
-  // ── 每年流程 ──
   function step() {
     const k = K();
     switch (k.step) {
@@ -137,7 +113,6 @@ export function createKing(api) {
   function news() {
     const s = S(); const k = K();
     k.attackedThisYear = false;
-    // 新劇本：漢室底下的城，換成這一年登場的群雄
     const scen = SCENARIOS.find(x => x.start === s.year && x.start > 0);
     if (scen) {
       const own = scenarioCities(scen);
@@ -152,13 +127,11 @@ export function createKing(api) {
       }
       if (nStates('han') === 0) delete k.troops.han;
     }
-    // 君主更替與勢力滅亡
     for (const f of FACTIONS) {
       if (!nStates(f.id)) continue;
       const now = api.factionRuler(f, s.year);
       const before = api.factionRuler(f, s.year - 1);
       if (!now) {
-        // 勢力瓦解：每一城由相鄰最強的勢力併吞（像劉表死後荊州歸曹操）；四周沒有勢力才變成地方豪強
         const left = statesOf(f.id);
         const pool = Math.round((k.troops[f.id] || 0) / 2);
         delete k.troops[f.id];
@@ -251,7 +224,6 @@ export function createKing(api) {
     api.log(`🤝 ${n}投入你的帳下。`, 'friend');
   }
 
-  // ── 你的決策 ──
   function choose(p, key) {
     const s = S(); const k = K();
     const opt = p.options.find(o => o.key === key);
@@ -271,7 +243,6 @@ export function createKing(api) {
         k.troops[fid] = Math.max(0, (k.troops[fid] || 0) - g);
         api.log(`⚔ 你攻下了${arg}！`, 'big');
         api.add({ fame: 2 });
-        // 望風而降：同州裡同一勢力的其他城，看你的兵威決定降不降
         const same = CITIES[CITY_STATE[arg]].map(c => c.name).filter(c => k.owners[c] === fid);
         const fell = [];
         for (const c of same) {
@@ -320,7 +291,6 @@ export function createKing(api) {
     checkEnd();
   }
 
-  // ── 其他勢力 ──
   function aiTurn() {
     const s = S(); const k = K();
     const actors = Object.keys(k.troops).filter(f => f !== 'player' && !passive(f) && nStates(f) > 0);
@@ -330,11 +300,9 @@ export function createKing(api) {
       const mine = statesOf(fid);
       const cands = [...new Set(mine.flatMap(neighbors))].filter(st => {
         const o = k.owners[st];
-        // 新立的勢力有兩年喘息期
         return o !== fid && !(o === 'player' && (allied(fid) || s.year < k.start + GRACE));
       });
       if (!cands.length) continue;
-      // 挑最軟的柿子
       const score = st => garrison(k.owners[st]) + (bestTerrain(mine, st)?.dc || 0);
       const target = cands.sort((a, b) => score(a) - score(b))[0];
       const owner = k.owners[target];
@@ -346,7 +314,7 @@ export function createKing(api) {
         k.attackedThisYear = true;
         k.lastAttackedBy = fid;
         buildDefense(fid, target, atk);
-        return; // 等你應戰
+        return;
       }
       const t = bestTerrain(mine, target)?.dc || 0;
       const p = clamp(0.5 + 0.3 * Math.log2(atk / def) - t * 0.04, 0.05, 0.9);
@@ -405,7 +373,6 @@ export function createKing(api) {
     const k = K();
     k.owners[st] = to;
     api.log(`🏳 ${text}`, 'bad');
-    // 部下可能隨著失地流散
     if (k.gens.length && api.chance(0.3)) {
       const n = api.pick(k.gens);
       k.gens = k.gens.filter(x => x !== n);
@@ -414,9 +381,7 @@ export function createKing(api) {
     }
   }
 
-  // ── 事件 ──
   const fillEv = (t, ctx) => String(t).replaceAll('{person}', ctx.person || '').replaceAll('{gen}', ctx.gen || '部將').replaceAll('{enemy}', ctx.enemy || '敵國');
-  // 兵力最多的敵對勢力（不含地方豪強、漢室）
   function strongestEnemy() {
     const k = K();
     let best = null;
@@ -474,7 +439,6 @@ export function createKing(api) {
     if (o.flag) s.flags[o.flag] = s.year;
     if (o.breakAlly) k.ally = {};
     if (o.hitEnemy && k.troops[o.hitEnemy]) k.troops[o.hitEnemy] = Math.round(k.troops[o.hitEnemy] * 0.5);
-    // 削弱最強的敵國（例如反間計、奉天子令討伐）
     if (o.hitStrongest) {
       const en = strongestEnemy();
       if (en) {
@@ -484,7 +448,6 @@ export function createKing(api) {
       }
     }
     if (o.wound) api.wound();
-    // 獻城：相鄰的一座別人的城歸你（優先地方豪強，其次兵力最弱的勢力）
     if (o.gainCity) {
       const front = [...new Set(statesOf('player').flatMap(neighbors))].filter(c => k.owners[c] !== 'player');
       if (front.length) {
@@ -495,7 +458,6 @@ export function createKing(api) {
         api.log(`⚑ ${pickC}歸附了你。`, 'big');
       }
     }
-    // 與最強的敵國和親：五年內互不侵犯
     if (o.allyStrongest) {
       const en = strongestEnemy();
       if (en) { k.ally[en] = s.year + 5; api.log(`你與${factionName(en)}約為婚姻，五年內互不侵犯。`, 'ev'); }
@@ -511,7 +473,6 @@ export function createKing(api) {
     checkEnd();
   }
 
-  // ── 年終 ──
   function income() {
     const k = K();
     for (const fid of Object.keys(k.troops)) {
@@ -520,7 +481,6 @@ export function createKing(api) {
       const per = fid === 'player' ? INCOME.player : passive(fid) ? INCOME.passive : INCOME.ai;
       k.troops[fid] = Math.max(k.troops[fid], Math.min(troopCap(n), Math.round(k.troops[fid] + per * n)));
     }
-    // 根據地丟了，就搬到還有的城
     if (k.owners[S().county] !== 'player' && nStates('player')) setSeat(statesOf('player')[0]);
     if (checkEnd()) return;
     api.yearPass();

@@ -1,5 +1,3 @@
-// 成年期規則：路線與行動卡、官階名稱、自立條件。
-// 成年期事件在 events/（依種類分檔），格式說明見 events/index.js。
 
 export const MERIT_THRESHOLDS = [0, 30, 75, 140, 200];
 
@@ -106,8 +104,6 @@ export const ROUTES = {
   },
 };
 
-// ── 官銜：依所在州、郡加上地名前綴 ──
-// 中郎將依州的方位命名；校尉、將軍、三公在晉升時抽一個名號（存在 S.rankTag）
 const DIR = {
   幽州: '北', 并州: '北', 冀州: '北', 涼州: '西', 益州: '西', 揚州: '南', 交州: '南', 荊州: '南',
   青州: '東', 徐州: '東', 兗州: '東', 豫州: '東', 司隸: '虎賁',
@@ -133,8 +129,6 @@ export function rankName(S, rank = S.rank, tag = S.rankTag) {
   }
 }
 
-// 自立條件（成年期進入君主期的門）
-// 威望（名氣）達到 RISE_FAME_ANY，不論官階都會出現自立的機會
 const RISE_FAME_ANY = 80;
 export const RISE = {
   wujiang: S => S.year >= 190 && ((S.rank >= 3 && S.st.merit >= 180 && (S.st.trust < 40 || !S.lord)) || S.st.fame >= RISE_FAME_ANY),

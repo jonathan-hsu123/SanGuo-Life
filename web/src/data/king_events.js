@@ -1,18 +1,10 @@
-// 君主期事件。
-// 格式同成年期事件；另外可用：fx（作用在你本人）、troops（兵力增減，萬）、gen（招到一名部下）、
-// flag、loseState（失去一城）、hitStrongest（最強敵國兵力乘上這個數）、wound（你受傷）、
-// loseNamedGen（{gen} 離去）、gainCity（相鄰一城歸附）、allyStrongest（與最強敵國結盟五年）。when(S, K) 的 K 是君主期狀態。
-// 文字可用 {person}（pickPerson：可招募的名人）、{gen}（pickGen：你的一名部將）、{enemy}（最強的敵國君主）。
 import { CITIES } from './king.js';
 
-// 擁有該州的任何一城就算
 const owns = (K, st) => CITIES[st].some(c => K.owners[c.name] === 'player');
 const nCities = K => Object.values(K.owners).filter(o => o === 'player').length;
-// 有敵國兵力是你的 1.5 倍以上
 const enemyBig = K => Object.entries(K.troops).some(([f, t]) => f !== 'player' && f !== 'local' && f !== 'han' && t >= K.troops.player * 1.5);
 
 export const KING_EVENTS = [
-  // ── 內政 ──
   { id: 'k_zaihuang', title: '天災', w: 1.2, rep: 4,
     text: '境內大旱，蝗蟲蔽天，百姓流離。',
     choices: [
@@ -142,7 +134,6 @@ export const KING_EVENTS = [
       { t: '拒絕', out: { text: '官職不是買賣。', fx: { fame: 2 } } },
     ] },
 
-  // ── 人事 ──
   { id: 'k_mingshi', title: '名士來投', w: 2, rep: 3,
     text: '聽說你禮賢下士，{person}帶著門客前來投奔。',
     pickPerson: true,
@@ -253,7 +244,6 @@ export const KING_EVENTS = [
       { t: '人人有份', out: { text: '你一視同仁，功高的將領有些不滿。', fx: { cha: 1 } } },
     ] },
 
-  // ── 軍事、外交、謀略 ──
   { id: 'k_xizuo', title: '細作', w: 1.2, rep: 5,
     text: '巡城的士兵抓到一名{enemy}派來的細作。',
     choices: [
@@ -389,7 +379,6 @@ export const KING_EVENTS = [
       { t: '不信', out: { text: '你把降書燒了。' } },
     ] },
 
-  // ── 地域 ──
   { id: 'k_shanyue', title: '山越作亂', w: 2, rep: 5, when: (S, K) => owns(K, '揚州') || owns(K, '交州'),
     text: '山越在深山中聚眾作亂，劫掠郡縣。',
     choices: [
@@ -538,7 +527,6 @@ export const KING_EVENTS = [
         fail: { text: '豪霸們反了，你失去了一城。', loseState: true } },
     ] },
 
-  // ── 天下大事 ──
   { id: 'k_tianzi', title: '天子蒙塵', w: 6, y: [195, 197], when: (S, K) => owns(K, '司隸') || owns(K, '豫州') || owns(K, '兗州'),
     text: '天子逃出長安，流落洛陽廢墟，缺衣少食。',
     choices: [

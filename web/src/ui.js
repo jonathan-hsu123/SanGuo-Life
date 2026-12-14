@@ -1,11 +1,3 @@
-// UI：只負責顯示與點擊，所有規則都在 engine.js。
-// 所有文字都用 textContent，不用 innerHTML。
-//
-// 版面：頂部是人物（印章、姓名、官銜、年歲）與數值；中間「舞台」只顯示
-// 上次抉擇之後發生的事，加上目前的抉擇卡；完整紀錄收在「生平」抽屜。
-//
-// 播放：引擎一次算完到下一個抉擇，畫面再把這段期間的紀錄一條一條捲出來
-// （速度可選，點一下舞台可以跳過），播完才出現抉擇卡。
 import { createEngine, rankName, BOND_FAR, kingTitle, LOYAL_TRUST, nameError, randomName, bonusOf } from './engine.js';
 import { STAT_NAMES, FAMILIES, TALENTS, CORE_STATS, BIRTH_YEARS, fameTier } from './data/world.js';
 import { ROUTES, MERIT_THRESHOLDS } from './data/adult.js';
@@ -15,7 +7,6 @@ import { genStats, genOf } from './data/people.js';
 const SAVE_KEY = 'sgrpg.save.v6';
 const SPEED_KEY = 'sgrpg.speed';
 const MAP_KEY = 'sgrpg.map';
-// 每一條紀錄間隔幾毫秒；跨年時多停一下
 const SPEEDS = [
   { k: '1', label: '×1', ms: 700 },
   { k: '2', label: '×2', ms: 340 },
@@ -27,8 +18,8 @@ const VERSION = '原型 v0.11';
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch { /* 無痕模式等 */ } },
-  del(k) { try { localStorage.removeItem(k); } catch { /* 忽略 */ } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {  } },
+  del(k) { try { localStorage.removeItem(k); } catch {  } },
 };
 const history = () => { try { return JSON.parse(store.get(HIST_KEY)) || []; } catch { return []; } };
 
@@ -40,9 +31,9 @@ function el(tag, cls, text) {
   return e;
 }
 
-let baseStats = null;     // 上次抉擇時的數值：數值卡標出這之後的增減
-let recent = [];          // 上次抉擇之後、已經播出的紀錄
-let queue = [];           // 還沒播出的紀錄
+let baseStats = null;
+let recent = [];
+let queue = [];
 let timer = null;
 let speed = store.get(SPEED_KEY) || '1';
 const speedMs = () => (SPEEDS.find(s => s.k === speed) || SPEEDS[0]).ms;
@@ -61,7 +52,6 @@ const eng = createEngine({
 
 const stampOf = e => `${e.year} 年・${e.age} 歲`;
 
-// ── 一則紀錄 ──
 function entryNode(e) {
   if (e.cls.startsWith('roll')) {
     const [verdict, rest] = e.text.split('｜');
@@ -79,8 +69,6 @@ function deltaChips(text) {
   }
   return wrap;
 }
-// 把紀錄排進容器：依年份分段，數值變化接在上一則之後
-// 年份刻度（tick）只負責畫出年份；整年沒有任何事就補一句「平靜度過」
 function fillEntries(box, entries, { skipEcho }) {
   let stamp = null;
   let count = 0;
@@ -99,7 +87,6 @@ function fillEntries(box, entries, { skipEcho }) {
   }
 }
 
-// ── 播放 ──
 const playing = () => queue.length > 0 && speedMs() > 0;
 function flush() {
   clearTimeout(timer);
@@ -114,15 +101,12 @@ function pump() {
   const newYear = last && stampOf(last) !== stampOf(next);
   timer = setTimeout(() => {
     timer = null;
-    // 一次播一條，緊接著的數值變化一起出現
-    // 重述用的紀錄（echo）不在舞台上顯示，直接帶過不佔時間
     while (queue.length && queue[0].cls === 'echo') recent.push(queue.shift());
     if (queue.length) { const e = queue.shift(); recent.push(e); if (e.cls !== 'tick') announce(e.text.replace(/｜/, '：')); }
     while (queue.length && queue[0].cls === 'delta') recent.push(queue.shift());
     if (queue.length) { renderPlaying(); pump(); } else render();
   }, last ? speedMs() * (newYear ? 1.6 : 1) : 120);
 }
-// 播放中：只更新舞台與年歲，抉擇卡等播完再出現
 function renderPlaying() {
   const S = eng.S;
   const last = recent[recent.length - 1];
@@ -160,10 +144,8 @@ for (const s of SPEEDS) {
   b.addEventListener('click', () => setSpeed(s.k));
   $('speed').append(b);
 }
-// 螢幕報讀：播放中的每一條紀錄、新的抉擇
 function announce(text) { $('announce').textContent = text; }
 
-// ── 畫面 ──
 function render() {
   const S = eng.S;
   if (!S) return renderTitle();
@@ -193,7 +175,6 @@ function render() {
   if ($('drawer').open) renderLog();
   if (S.pending && S.phase !== 'end') announce(`${S.pending.title}：${S.pending.options?.length ? `${S.pending.options.length} 個選項` : '請配點'}`);
   requestAnimationFrame(() => {
-    // 捲到底；但抉擇卡比畫面還高時，讓卡片標題留在畫面上
     const stage = $('stage');
     const cardTop = $('panel').getBoundingClientRect().top - stage.getBoundingClientRect().top + stage.scrollTop;
     stage.scrollTop = Math.min(stage.scrollHeight, Math.max(0, cardTop - 48));
@@ -216,9 +197,7 @@ const FAME_TIERS = ['聲名狼藉', '籍籍無名', '小有名氣', '聞名一�
 function renderStats(S) {
   const stats = $('stats');
   stats.replaceChildren();
-  // 君主期：部將的加成另外標出來
   const g = S.king ? genStats(S.king.gens) : null;
-  // 數值卡標出「上次抉擇之後」的增減
   const mark = (box, d, text) => {
     const top = el('div', 'top');
     top.append(el('span', 'k', box.dataset.k));
@@ -240,7 +219,6 @@ function renderStats(S) {
     box.append(val, bar);
     stats.append(box);
   }
-  // 名望是隱藏數值：只顯示等級（五格）與升降方向
   const fame = el('div', 'stat fame');
   fame.dataset.k = '名望';
   const tier = fameTier(S.st.fame);
@@ -272,7 +250,6 @@ function renderCareer(S) {
   if (S.lord) {
     const lord = el('span', 'lord');
     lord.append('主公 ', el('b', null, S.lordName), `・信任 ${S.st.trust}`);
-    // 信任夠高就不會有自立的機會，標出來讓玩家知道
     if (S.lord !== 'han' && S.st.trust >= LOYAL_TRUST) { lord.append(el('span', 'loyal', '君臣相得')); lord.title = `信任 ${LOYAL_TRUST} 以上：不會起自立之心`; }
     row.append(lord);
   }
@@ -283,7 +260,6 @@ function renderCareer(S) {
   car.append(row, bar);
 }
 
-// 君主期：頂部只留一行摘要，地圖放在舞台上
 function renderKingRow(S, box) {
   const K = S.king;
   const KG = eng.king;
@@ -293,7 +269,6 @@ function renderKingRow(S, box) {
   info.append(el('b', null, `${KG.nStates()}／${KG.total} 城`), '・兵力 ', el('b', null, `${K.troops.player} 萬`), `・部下 ${K.gens.length} 人`);
   row.append(info);
   box.append(row);
-  // 部將：專長與等級；加成算進上方的武力、智力、魅力
   if (K.gens.length) {
     const gl = el('div', 'gens');
     for (const n of K.gens) {
@@ -306,7 +281,6 @@ function renderKingRow(S, box) {
   }
 }
 
-// 天下地圖：一州一格，格子裡是州名與各城；顏色代表主人。可以收合（記住選擇）
 function mapCard(S) {
   const K = S.king;
   const KG = eng.king;
@@ -339,7 +313,6 @@ function mapCard(S) {
     cell.append(row2);
     map.append(cell);
   }
-  // 圖例：自己在前，其他勢力依城數
   const legend = el('div', 'legend');
   const me = el('span', 'me', `你 ${KG.nStates()}`);
   me.style.setProperty('--c', 'var(--seal)');
@@ -353,7 +326,6 @@ function mapCard(S) {
   return wrap;
 }
 
-// 人脈：換行排列，最多先顯示幾位，其餘收在「＋N」裡
 const FRIEND_SHOW = 6;
 let friendsOpen = false;
 function renderFriends(S) {
@@ -361,7 +333,6 @@ function renderFriends(S) {
   fr.replaceChildren();
   fr.hidden = !S.friends.length;
   if (!S.friends.length) return;
-  // 親近的在前、疏遠的在後
   const bond = n => S.bond?.[n] ?? 60;
   const list = [...S.friends].sort((a, b) => bond(b) - bond(a));
   const near = list.filter(n => bond(n) >= BOND_FAR).length;
@@ -397,7 +368,6 @@ function renderLog() {
   log.scrollTop = log.scrollHeight;
 }
 
-// ── 抉擇卡 ──
 const TYPE_TAG = {
   youth: ['少年', 'youth'], route: ['成年禮', 'rite'], king: ['君主', 'war'], action: ['方針', 'action'], lord: ['擇主', 'lord'],
   travel: ['遠行', 'travel'], rise: ['自立', 'rise'], talent: ['天賦', 'youth'], alloc: ['配點', 'youth'],
@@ -458,7 +428,6 @@ function allocBox(p) {
   const pts = Object.fromEntries(CORE_STATS.map(k => [k, 0]));
   const box = el('div', 'alloc');
   const used = () => Object.values(pts).reduce((a, b) => a + b, 0);
-  // 標頭：剩餘點數、隨機分配、重設
   const head = el('div', 'alloc-head');
   const left = el('div', 'left');
   left.setAttribute('aria-live', 'polite');
@@ -518,7 +487,6 @@ function allocBox(p) {
     row.append(info, stepper);
     box.append(row);
   }
-  // 隨機分配：每一點隨機落在武力、智力、魅力之一；分完還可以再手動調整
   dice.addEventListener('click', () => {
     for (const k in pts) pts[k] = 0;
     for (let i = 0; i < p.points; i++) pts[CORE_STATS[Math.floor(Math.random() * CORE_STATS.length)]]++;
@@ -531,7 +499,6 @@ function allocBox(p) {
   return box;
 }
 
-// ── 結局 ──
 function renderEnd() {
   const r = eng.S.record;
   const box = el('div', 'end');
@@ -539,7 +506,6 @@ function renderEnd() {
   box.append(el('h1', null, r.title));
   box.append(el('div', 'sub', `${r.name}（${r.born}－${r.year}）・享年 ${r.age} 歲`));
   if (r.cause !== r.title) box.append(el('div', 'cause', r.cause));
-  // 最後的時光：上次抉擇之後發生的事，讓人知道是怎麼走到結局的
   const last = recent.filter(e => e.cls !== 'echo' && e.cls !== 'tick');
   if (last.length) {
     const lb = el('div', 'last');
@@ -577,7 +543,6 @@ function renderHistory() {
   return wrap;
 }
 
-// ── 標題 ──
 function renderTitle() {
   $('app').classList.add('bare');
   $('top').hidden = true;
@@ -613,8 +578,6 @@ function renderTitle() {
   panel.append(box);
 }
 
-// ── 取名 ──
-// 姓、名分開填；骰子隨機取一個，也可以完全交給命運（不填直接隨機）
 const NAME_KEY = 'sgrpg.lastName';
 const BORN_KEY = 'sgrpg.born';
 function renderNaming() {
@@ -666,7 +629,6 @@ function renderNaming() {
     const y = born || BIRTH_YEARS[Math.floor(Math.random() * BIRTH_YEARS.length)].year;
     startNew(undefined, s + g, y);
   });
-  // 出生年：決定少年期遇到的時代、成年時的天下局勢
   const saved = store.get(BORN_KEY);
   let born = saved === '0' ? 0 : BIRTH_YEARS.find(b => String(b.year) === saved)?.year ?? BIRTH_YEARS.find(b => b.default).year;
   const years = el('fieldset', 'born');
@@ -707,9 +669,6 @@ function startNew(seed, name, born) {
   eng.newGame(seed ?? Math.floor(Math.random() * 2147483647), { ...(name && { name }), ...(born && { born }) });
 }
 
-// ── 生平（原生 <dialog>）──
-// showModal 提供焦點管理、Esc、背景不可操作；closedby="any" 點背景關閉（不支援的瀏覽器用下面的後備）。
-// 關閉動畫：支援 overlay 與 display 轉場的瀏覽器直接 close()；其他先加 data-closing 播完淡出再關。
 const drawer = $('drawer');
 let displayTransition;
 function canTransitionDisplay() {
@@ -745,7 +704,6 @@ $('openLog').addEventListener('click', openLog);
 $('closeLog').addEventListener('click', e => { e.preventDefault(); closeLog(); });
 drawer.addEventListener('cancel', e => { e.preventDefault(); closeLog(); });
 if (!('closedBy' in HTMLDialogElement.prototype)) {
-  // 點背景關閉的後備：看指標位置，不看 event.target（dialog 自己的空白處也是 target）
   const outside = e => {
     const r = drawer.getBoundingClientRect();
     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
@@ -755,8 +713,6 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
   drawer.addEventListener('pointerup', e => { if (pressedOutside && outside(e)) closeLog(); });
 }
 
-// ── 鍵盤 ──
-// 1～9 選擇選項、空白鍵或 Enter 跳過播放、L 開關生平
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea')) return;
   if (e.key === 'l' || e.key === 'L') {
@@ -772,14 +728,12 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// ── 啟動 ──
 const params = new URLSearchParams(location.search);
 if (params.has('speed')) setSpeed(params.get('speed'));
 else setSpeed(speed);
 if (params.has('seed')) startNew(Number(params.get('seed')));
 else renderTitle();
 
-// ?auto=1：自動遊玩（測試、展示用）
 if (params.has('auto')) {
   setSpeed('0');
   if (!eng.S) startNew();
@@ -791,6 +745,5 @@ if (params.has('auto')) {
   }, Number(params.get('auto')) > 1 ? Number(params.get('auto')) : 300);
 }
 
-// 除錯與瀏覽器測試用
 window.__eng = eng;
 window.__ui = { setSpeed, flush: () => { flush(); render(); }, playing, state: () => ({ recent: recent.length, queue: queue.length, timer: !!timer, speed }) };

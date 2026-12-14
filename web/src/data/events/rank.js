@@ -1,8 +1,4 @@
-// 成年期事件・官階里程碑。格式見 index.js。
-// 官階里程碑：升到某一階後觸發（when: S.rank === n）。
-
 export const RANK = [
-  // ── 武將 ──
   { id: 'r_wj1', title: '初領一軍', routes: ['wujiang'], w: 6, when: S => S.rank === 1,
     text: '你第一次獨自統領一軍。帳下的老兵們都在看你這個新校尉有幾斤幾兩。',
     choices: [
@@ -34,7 +30,6 @@ export const RANK = [
       { t: '威嚴治軍', out: { text: '你恩威並施，三軍肅然。', fx: { merit: 8 } } },
     ] },
 
-  // ── 文官 ──
   { id: 'r_wg2', title: '郡中三害', routes: ['wenguan'], w: 6, when: S => S.rank === 2,
     text: '你到任太守，發現郡中有三害：豪強兼併、山賊劫掠、屬吏貪腐。你只能先除一害。',
     choices: [
@@ -67,7 +62,6 @@ export const RANK = [
       { t: '休養生息', out: { text: '你輕徭薄賦，百姓安居樂業。', fx: { fame: 6 } } },
     ] },
 
-  // ── 賊寇 ──
   { id: 'r_zk2', title: '排座次', routes: ['zeikou'], w: 6, when: S => S.rank === 2,
     text: '山寨越來越大，頭領們為了座次吵個不停。',
     choices: [
@@ -98,7 +92,6 @@ export const RANK = [
       { t: '橫行霸道', out: { text: '你四處劫掠，聲勢更大，卻也更招人恨。', fx: { merit: 10, fame: -4 } } },
     ] },
 
-  // ── 隱士 ──
   { id: 'r_ys2', title: '名士來訪', routes: ['yinshi'], w: 6, when: S => S.rank === 2,
     text: '你的名聲傳開了，{state}的名士們相約來訪。',
     choices: [

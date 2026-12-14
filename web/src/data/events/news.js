@@ -1,9 +1,6 @@
-// 成年期事件・時局。格式見 index.js。
-// 時局事件：year 那一年固定發生（同一年只會有一件，新增時要避開已有的年份）。
 import { isServant, lordIs } from './cond.js';
 
 export const NEWS = [
-  // ── 黃巾之前（155、160 年出生的人成年後會遇到）──
   { id: 'n_shijing', year: 175, title: '熹平石經',
     text: '蔡邕奉詔校定六經，刻石立於太學門外。天下讀書人都趕到洛陽，每天車馬上千輛。',
     choices: [

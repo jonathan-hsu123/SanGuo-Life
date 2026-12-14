@@ -1,6 +1,3 @@
-// 真實瀏覽器端對端測試（Chrome DevTools Protocol，零依賴）。
-// 先啟動伺服器：PORT=8765 node tools/serve.js
-// 再執行：node tools/browser-test.js "<msedge.exe 或 chrome.exe 路徑>" <截圖輸出資料夾>
 import { spawn } from 'node:child_process';
 import { writeFile, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -36,7 +33,7 @@ const clickFirstOpt = () => js(`(() => { const b = [...document.querySelectorAll
 try {
   let target;
   for (let i = 0; i < 50 && !target; i++) {
-    try { target = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find(t => t.type === 'page'); } catch { /* 還沒起來 */ }
+    try { target = (await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json()).find(t => t.type === 'page'); } catch {  }
     if (!target) await sleep(200);
   }
   ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -51,20 +48,17 @@ try {
   await send('Page.enable'); await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 
-  // 標題畫面
   await send('Page.navigate', { url: BASE });
   await sleep(1200);
   check('標題畫面出現', await js(`document.querySelector('.title-screen h1')?.textContent === '三國人生'`));
   check('手機寬度沒有橫向捲動（標題）', await js('document.documentElement.scrollWidth <= innerWidth'), await js('document.documentElement.scrollWidth + " vs " + innerWidth'));
   await shot('1-title.png');
 
-  // 播放：預設 ×1 會一條一條捲出來，播完才出現抉擇卡；點舞台可跳過
   await send('Page.navigate', { url: BASE + '?seed=5&speed=1' });
   await sleep(1500);
   await clickFirstOpt();
   await js('__ui.flush()');
   await js(`(() => { const rows = document.querySelectorAll('.alloc .row'); for (let i = 0; i < 20; i++) rows[0].querySelectorAll('button')[1].click(); document.querySelector('.alloc .primary').click(); })()`);
-  // 用自動選擇跳到成年期，再點一個選項（之後會連續跑好幾年）
   await js(`(() => { let n = 0; while (__eng.S.phase !== 'adult' && n++ < 200) __eng.autoChoice(); while (__eng.S.pending?.type !== 'event' && n++ < 400) __eng.autoChoice(); __ui.flush(); })()`);
   await clickFirstOpt();
   await sleep(300);
@@ -77,17 +71,14 @@ try {
   check('點舞台跳過後出現抉擇卡', await js(`!__ui.playing() && !!document.querySelector('#panel .opt')`));
   await js(`document.querySelector('#speed [data-k="2"]').click()`);
   check('速度按鈕可以切換並記住', await js(`document.querySelector('#speed [aria-pressed="true"]')?.textContent === '×2' && localStorage.getItem('sgrpg.speed') === '2'`));
-  // 鍵盤：播放中按空白鍵跳過
   await js(`(() => { const o = document.querySelector('#panel .opt'); if (o) o.click(); })()`);
   await sleep(150);
   const wasPlaying = await js(`__ui.playing()`);
   await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))`);
   await sleep(100);
   check('空白鍵跳過播放', !wasPlaying || await js(`!__ui.playing() && !!document.querySelector('#panel .opt, #panel .alloc, #panel .end')`));
-  // 其餘測試用即時速度
   await js(`__ui.setSpeed('0')`);
 
-  // 固定種子開局
   await send('Page.navigate', { url: BASE + '?seed=42' });
   await sleep(1200);
   const who = await js('__eng.S.name + "|" + __eng.S.state + "|" + __eng.S.family');
@@ -114,7 +105,6 @@ try {
   check('手機寬度沒有橫向捲動（遊戲中）', await js('document.documentElement.scrollWidth <= innerWidth'), await js('document.documentElement.scrollWidth + " vs " + innerWidth'));
   await shot('3-youth.png');
 
-  // 點到成年
   let n = 0;
   while ((await js('__eng.S.phase')) === 'youth' && n++ < 20) await clickFirstOpt();
   check('少年期點擊 6 次以內走完', n <= 6, `${n} 次`);
@@ -133,7 +123,6 @@ try {
     await shot('5-adult.png');
   }
 
-  // 存檔與讀檔
   const before = await js('JSON.stringify({y: __eng.S.year, st: __eng.S.st, p: __eng.S.pending?.title})');
   check('進度已存進 localStorage', await js(`!!localStorage.getItem('sgrpg.save.v6')`));
   await send('Page.navigate', { url: BASE });
@@ -142,7 +131,6 @@ try {
   await sleep(300);
   check('重新整理後可以繼續同一世', before === await js('JSON.stringify({y: __eng.S.year, st: __eng.S.st, p: __eng.S.pending?.title})'), before);
 
-  // 事件卡：玩到出現事件為止
   n = 0;
   while ((await js(`__eng.S.phase === 'adult' && __eng.S.pending?.type !== 'event'`)) && n++ < 60) await clickFirstOpt();
   if (await js(`__eng.S.pending?.type === 'event'`)) {
@@ -164,7 +152,6 @@ try {
   await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', bubbles: true }))`);
   await sleep(400);
   check('再按 L 關閉生平', await js(`!document.getElementById('drawer').open`));
-  // 數字鍵選擇選項
   {
     const before = await js(`__eng.S.log.length`);
     const hasOpt = await js(`!!document.querySelector('#panel .opts .opt:not(:disabled)')`);
@@ -176,7 +163,6 @@ try {
     }
   }
 
-  // 一路玩到結局
   n = 0;
   let lordSeen = false;
   while ((await js('__eng.S.phase')) !== 'end' && n++ < 400) {
@@ -204,7 +190,6 @@ try {
   await js(`document.getElementById('stage').scrollTop = 0`);
   await shot('6-end.png');
 
-  // 君主期：種子 8 用自動選擇會自立
   await send('Page.navigate', { url: BASE + '?seed=8' });
   await sleep(1200);
   n = 0;
@@ -216,7 +201,6 @@ try {
     check('君主期決策卡有征伐選項與成功率', await js(`__eng.S.pending?.type !== 'king' || [...document.querySelectorAll('#panel .opt')].some(b => b.textContent.includes('征伐') && b.querySelector('.pct'))`));
     await sleep(400);
     await shot('7-king.png');
-    // 深色模式與寬螢幕版面
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
     await sleep(900);
     check('深色模式換了底色', await js(`getComputedStyle(document.body).backgroundColor !== 'rgb(243, 237, 225)'`), await js(`getComputedStyle(document.body).backgroundColor`));
@@ -237,7 +221,6 @@ try {
     await shot('8-king-end.png');
   }
 
-  // 自訂姓名
   await send('Page.navigate', { url: BASE });
   await sleep(1200);
   await js(`[...document.querySelectorAll('.title-screen .primary')].find(b => b.textContent.includes('開始新的一生')).click()`);
@@ -261,7 +244,6 @@ try {
   check('記住上次選的出生年', await js(`localStorage.getItem('sgrpg.born') === '180'`));
   check('記住上次取的名字', await js(`localStorage.getItem('sgrpg.lastName') === JSON.stringify(['諸葛', '孤城'])`));
 
-  // 儲存空間被封鎖時仍能遊玩
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });` });
   await send('Page.navigate', { url: BASE + '?seed=7' });
   await sleep(1200);
