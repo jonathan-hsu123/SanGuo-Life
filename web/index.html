@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f3ede1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17140f" media="(prefers-color-scheme: dark)">
+<title>三國人生（原型）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="bare">
+  <header id="top" hidden>
+    <div id="seal" class="seal" aria-hidden="true"></div>
+    <div class="who">
+      <div class="nm"><b id="name"></b><span id="rank"></span></div>
+      <div id="meta"></div>
+    </div>
+    <div class="when"><b id="year"></b><span id="age"></span></div>
+  </header>
+  <section id="hud" hidden aria-label="人物狀態">
+    <div id="stats"></div>
+    <div id="career"></div>
+    <div id="friends"></div>
+  </section>
+  <main id="stage">
+    <div id="feed"></div>
+    <section id="panel"></section>
+  </main>
+  <nav id="dock" hidden aria-label="工具列">
+    <button id="openLog" type="button" aria-keyshortcuts="L"><span aria-hidden="true">📜</span> 生平</button>
+    <div id="speed" role="group" aria-label="播放速度"></div>
+  </nav>
+  <div id="announce" class="sr-only" aria-live="polite"></div>
+</div>
+<dialog id="drawer" class="sheet" aria-labelledby="drawerTitle" closedby="any">
+  <div class="sheet-h">
+    <h1 id="drawerTitle">生平</h1>
+    <form method="dialog"><button id="closeLog" type="submit" class="icon-btn" aria-label="關閉">✕</button></form>
+  </div>
+  <div id="log" tabindex="0" autofocus role="region" aria-label="完整紀錄"></div>
+</dialog>
+<script type="module" src="src/ui.js"></script>
+</body>
+</html>

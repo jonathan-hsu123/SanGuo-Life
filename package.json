@@ -1,0 +1,12 @@
+{
+  "name": "sanguo-life",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "三國人生 RPG 原型",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "sim": "node tools/sim.js",
+    "serve": "node tools/serve.js"
+  }
+}
