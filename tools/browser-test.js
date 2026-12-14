@@ -52,6 +52,8 @@ try {
   await sleep(1200);
   check('標題畫面出現', await js(`document.querySelector('.title-screen h1')?.textContent === '三國人生'`));
   check('手機寬度沒有橫向捲動（標題）', await js('document.documentElement.scrollWidth <= innerWidth'), await js('document.documentElement.scrollWidth + " vs " + innerWidth'));
+  await js(`document.fonts.ready.then(() => 1)`);
+  check('網路字型（思源宋體）載入成功', await js(`[...document.fonts].some(f => /Noto Serif TC/.test(f.family) && f.status === 'loaded')`), await js(`[...document.fonts].map(f => f.family + ':' + f.status).slice(0, 3).join(' ')`));
   await shot('1-title.png');
 
   await send('Page.navigate', { url: BASE + '?seed=5&speed=1' });
